@@ -1,0 +1,119 @@
+{% extends 'base.html' %}{% block crumb %}Survey review{% endblock %}{% block body %}
+<div class="heading"><div><p class="overline">SURVEY #{{s.pk}} {% if s.route.demo %} · FICTIONAL DEMO{% endif %}</p><h1>{{s.route.name}}</h1><p class="muted">{{s.recorded}} · {{events|length}} samples · {{s.track|length}} GPS readings</p></div><a href="/">← Overview</a></div>
+{% if summary %}
+<style>
+.report-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;margin:20px 0}
+.report-hero{margin:0 0 18px;padding:25px;background:radial-gradient(ellipse at 100% 0%,#1b575d66,transparent 60%),linear-gradient(120deg,#142739,#101a2b);border:1px solid #345269;border-radius:18px}
+.report-header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.report-header h2{font-size:clamp(22px,3vw,30px);margin:0 0 8px;line-height:1.15;color:#f1f7ff}
+.report-header p,.report-note{color:#a8bdd0;font-size:13px;line-height:1.6;margin:9px 0}
+.report-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+.report-metric{padding:15px;background:#0d1b2aad;border:1px solid #2c4055;border-radius:12px;min-width:0}
+.report-metric span,.report-caption{font-size:12px;color:#a8bdd0;display:block}
+.report-metric strong{font-size:clamp(22px,3vw,32px);letter-spacing:-1px;display:block;margin:8px 0 3px;color:#e9f8ff}
+.report-metric small{font-size:11px;color:#92a9bc}
+.report-bar{height:8px;background:#293b4c;border-radius:12px;overflow:hidden;margin:7px 0 12px}
+.report-fill{height:100%;border-radius:12px;background:linear-gradient(90deg,#40b8b0,#8af3ce)}
+.report-fill.alert{background:linear-gradient(90deg,#d49a63,#f1bf83)}
+.report-row{padding:8px 0}
+.report-row-label{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:#dde9f1}
+.report-row-label span:last-child{white-space:nowrap;color:#a8bdd0}
+.report-score{font-size:44px;line-height:1.1;font-weight:800;color:#86eacb;letter-spacing:-2px;margin:12px 0}
+.report-score small{font-size:17px;letter-spacing:0;color:#a8bdd0}
+.report-details{margin:22px 0}
+.report-details > summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:17px;font-weight:700}
+.report-details > summary::-webkit-details-marker{display:none}
+.report-details > summary::after{content:"+";font-size:24px;color:#8af3ce}
+.report-details[open] > summary::after{content:"−"}
+.report-details .review{margin:12px 0}
+.report-details summary:focus-visible{outline:2px solid #8af3ce;outline-offset:5px}
+.report-secondary{margin:22px 0}
+@media(max-width:850px){.report-grid{grid-template-columns:1fr}.report-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:380px){.report-metrics{grid-template-columns:1fr}}
+@media print{.sidebar,.topbar,.app-footer,.report-secondary,.report-details,.report-print,.heading>a,.report-actions{display:none!important}.app-shell,.content,.app-main{display:block!important;margin:0!important;padding:0!important;width:100%!important;max-width:none!important}.report-grid{grid-template-columns:1fr 1fr}.report-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.panel,.report-hero,.report-metric{background:#fff!important;color:#111!important;border-color:#bbb!important;box-shadow:none!important;break-inside:avoid}.report-hero *,.report-grid *,.heading *{color:#111!important}.report-bar,.report-fill{print-color-adjust:exact;-webkit-print-color-adjust:exact}.report-print{display:none!important}body{background:#fff!important}}
+</style>
+<section class="report-hero">
+  <div class="report-header">
+    <div>
+      <h2>{% if s.route.demo %}Overall checkpoint report{% else %}Overall video analysis{% endif %}</h2>
+      <p>{% if s.route.demo %}Fictional reviewed checkpoints, not dashcam AI results.{% elif summary.total %}Analysis of the complete set of readable sampled frames in this uploaded clip.{% else %}No samples are available for analysis.{% endif %}</p>
+      {% if not s.route.demo and summary.total %}
+      <p><strong>{{ summary.flagged }} of {{ summary.total }} sampled frames</strong> were flagged for possible road damage or poor visibility. {{ summary.unflagged }} had neither flag. These are screening results, not a road safety guarantee.</p>
+      {% endif %}
+    </div>
+    <button class="ghost report-print" type="button" onclick="window.print()">Print / Save PDF</button>
+  </div>
+  <div class="report-metrics">
+    <div class="report-metric"><span>Video duration</span><strong>{{ summary.duration_label|default:"—" }}</strong><small>{% if s.route.demo %}Fictional data{% else %}Original clip{% endif %}</small></div>
+    <div class="report-metric"><span>Frames analyzed</span><strong>{{ summary.total }}</strong><small>{% if not s.route.demo %}Every 2 seconds{% else %}Demo checkpoints{% endif %}</small></div>
+    {% if not s.route.demo %}
+    <div class="report-metric"><span>AI / visibility flags</span><strong>{{ summary.flagged_pct|floatformat:1 }}%</strong><small>{{ summary.flagged }} sampled frames</small></div>
+    {% else %}
+    <div class="report-metric"><span>Reviewed issues</span><strong>{{ summary.reviewed_issues }}</strong><small>Fictional checkpoints</small></div>
+    {% endif %}
+    <div class="report-metric"><span>GPS match</span><strong>{{ summary.gps_pct|floatformat:1 }}%</strong><small>{{ summary.gps }} / {{ summary.total }} samples located</small></div>
+  </div>
+  {% if summary.incomplete %}<p class="warn report-note">Partial sampling: only {{ summary.total }} of {{ summary.expected }} expected frames were decoded. This report does not cover the entire clip.</p>{% endif %}
+</section>
+<div class="report-grid">
+  {% if not s.route.demo %}
+  <section class="panel">
+    <h2>Detected conditions</h2>
+    <p class="report-note">Number and percentage of sampled frames containing each candidate.</p>
+    {% for row in summary.ai_rows %}
+    <div class="report-row">
+      <div class="report-row-label"><strong>{{ row.label }}</strong><span>{{ row.count }} frames · {{ row.percent|floatformat:1 }}%</span></div>
+      <div class="report-bar" role="progressbar" aria-label="{{ row.label }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ row.percent|stringformat:'s' }}"><div class="report-fill {% if row.label != 'Manhole' %}alert{% endif %}" style="width:{{ row.percent|stringformat:'s' }}%"></div></div>
+    </div>
+    {% endfor %}
+    <p class="report-note">Potholes, cracks and manholes use the trained detector. Poor visibility uses brightness / contrast screening. Manholes are not automatically defects. Multiple categories may overlap; the same defect may appear in multiple frames.</p>
+    <h3>Road signs</h3>
+    <p class="report-note">{{ summary.ocr }} sampled frame{{ summary.ocr|pluralize }} with OCR text candidates. OCR is optional; sign damage, readability and obstruction require manual review.</p>
+  </section>
+  {% endif %}
+  <section class="panel">
+    <h2>Reviewed video rating</h2>
+    {% if summary.score != None %}
+    <div class="report-score">{{ summary.score|floatformat:1 }}<small> / 10</small></div>
+    <p class="report-note">{% if summary.pending or summary.incomplete %}Provisional: review or sampling is incomplete.{% else %}Based on confirmed sampled observations only.{% endif %}</p>
+    {% else %}
+    <div class="report-score">—<small> / 10</small></div>
+    <p class="report-note">Confirm sampled observations to calculate a rating. AI screening alone does not establish road quality.</p>
+    {% endif %}
+    <div class="report-row-label"><strong>Review coverage</strong><span>{{ summary.confirmed }} / {{ summary.total }} confirmed</span></div>
+    <div class="report-bar"><div class="report-fill" style="width:{{ summary.confirmed_pct|stringformat:'s' }}%"></div></div>
+    <p class="report-note">{{ summary.pending }} pending · {{ summary.ignored }} skipped · {{ summary.reviewed_clear }} confirmed clear</p>
+    {% if summary.reviewed_rows %}
+    <h3>Confirmed issue categories</h3>
+    {% for row in summary.reviewed_rows %}
+    <div class="report-row-label report-row"><strong>{{ row.label }}</strong><span>{{ row.count }} samples</span></div>
+    {% endfor %}
+    {% endif %}
+    <p class="report-note">Video rating = 10 − 3 × average confirmed severity (0–3). This includes confirmed samples without GPS. Route comparison still uses eligible, reviewed GPS checkpoints only. {{ summary.confirmed_gps }} confirmed with GPS in this survey.</p>
+  </section>
+</div>
+{% endif %}
+<section class="panel report-secondary">
+<div class="panel-head"><div><h2>Processing status</h2><p id="job-label">{{s.state}} · {{s.progress}}%</p></div><span class="pill {{s.state}}">{{s.state}}</span></div>
+<progress id="progress" max="100" value="{{s.progress}}"></progress>
+{% if s.state == "queued" or s.state == "processing" %}
+<p>Keep the AI worker running. This page updates automatically.</p><script>const poll=setInterval(async()=>{try{const r=await fetch('/survey/{{s.pk}}/status/');if(!r.ok)return; const j=await r.json(); document.querySelector('#job-label').textContent=j.state+' · '+j.progress+'%';document.querySelector('#progress').value=j.progress;if(['complete','failed'].includes(j.state)){clearInterval(poll);location.reload()}}catch{}},2000);</script>
+{% elif s.state == "failed" %}<p class="warn">{{s.error}}</p><form method="post" action="/survey/{{s.pk}}/retry/">{% csrf_token %}<button class="btn">Retry processing</button></form>
+{% else %}<p class="muted">Model version: {{s.model_version|default:"Fictional example"}}.</p>{% endif %}
+{% if not s.route.demo %}<div class="actions">
+{% if s.video %}<a class="ghost" href="/clip/{{s.pk}}/">Download your source clip</a>{% endif %}
+<form method="post" action="/survey/{{s.pk}}/share/">{% csrf_token %}<button name="shared" value="{% if s.shared %}no{% else %}yes{% endif %}">{% if s.shared %}Stop sharing observations{% else %}Share reviewed GPS observations{% endif %}</button></form>
+{% if s.state != 'processing' %}<form method="post" action="/remove/{{s.pk}}/" onsubmit="return confirm('Delete video and observations?')">{% csrf_token %}<button class="warn">Delete survey</button></form>{% endif %}</div>{% endif %}
+</section>
+{% if events %}
+<details class="panel report-details" id="evidence-review" {% if show_details %}open{% endif %}>
+<summary>Detailed frame evidence ({{ events|length }} samples)</summary>
+<p class="muted">AI confidence is a ranking signal, not a calibrated probability. Choose the most relevant condition per checkpoint. Mark duplicates or uncertain samples as skipped. Confirm Clear only after manual inspection. Severity 1 = minor, 2 = moderate, 3 = major.</p>
+{% for e in events %}<section class="panel review">
+{% if e.evidence %}<a href="/evidence/{{e.pk}}/" target="_blank" rel="noopener"><img loading="lazy" class="evidence" src="/evidence/{{e.pk}}/" alt="Sample at {{e.second}} seconds with detection boxes"></a>{% endif %}
+<div class="review-main"><div class="route-meta"><span class="pill {{e.status}}">{{e.status}}</span><span>{{e.second|floatformat:0}}s</span></div><h3>{{e.kind}}</h3><p>{{e.reason}}{% if e.confidence != None %} · confidence {{e.confidence|floatformat:2}}{% endif %}<br>{% if e.lat != None %}GPS {{e.lat|floatformat:5}}, {{e.lng|floatformat:5}}{% else %}No GPS match — excluded from route score{% endif %}</p>
+{% for d in e.detections %}<span class="pill">{{d.label}} {{d.confidence|floatformat:2}}</span> {% endfor %}
+{% for sign in e.sign_text %}<p class="muted">OCR candidate: {{sign.text}}</p>{% endfor %}
+{% if not s.route.demo %}<form class="review-form" method="post">{% csrf_token %}<input type="hidden" name="event" value="{{e.id}}"><select name="kind" aria-label="Observation category">{% for k in kinds %}<option {% if k == e.kind %}selected{% endif %}>{{k}}</option>{% endfor %}</select><select name="severity" aria-label="Severity">{% for n in levels %}<option value="{{n}}" {% if n == e.severity %}selected{% endif %}>Level {{n}}</option>{% endfor %}</select><button class="btn" name="status" value="confirmed">Confirm</button><button name="status" value="ignored">Skip</button><button name="status" value="pending">Undo review</button></form>{% else %}<p>Severity {{e.severity}}</p>{% endif %}</div></section>{% endfor %}
+</details>{% endif %}
+{% endblock %}

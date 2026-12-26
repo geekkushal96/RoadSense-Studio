@@ -1,0 +1,10 @@
+.venv
+private
+staticfiles
+.env
+.local_key
+db.sqlite3
+**/__pycache__
+runs
+datasets
+.git

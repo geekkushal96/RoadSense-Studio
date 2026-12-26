@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="same-origin">
+<title>{% block title %}RoadSense Studio{% endblock %}</title>
+<link rel="stylesheet" href="/static/site.css?v=studio3">
+<link rel="stylesheet" href="/static/studio.css?v=studio3">
+</head>
+<body class="{% if request.user.is_authenticated %}app-body{% else %}auth-body{% endif %}">
+{% if request.user.is_authenticated %}
+<div class="app-shell">
+<aside class="sidebar">
+<a href="/" class="brand"><span class="brand-icon"><i></i><i></i><i></i></span><span>RoadSense<span class="accent">.</span><small>STUDIO</small></span></a>
+<div class="side-links">
+<div class="side-label">WORKSPACE</div>
+<a class="{% if request.path == '/' %}selected{% endif %}" href="/"><span class="navico">▦</span>Overview</a>
+<a class="{% if request.path == '/upload/' %}selected{% endif %}" href="/upload/"><span class="navico">↑</span>Upload dashcam</a>
+<a href="/#route-explorer"><span class="navico">◈</span>Route explorer</a>
+<a href="/#surveys"><span class="navico">▤</span>Survey archive</a>
+<div class="side-label tools-label">DATA</div>
+<a href="/export/"><span class="navico">↓</span>Export observations</a>
+</div>
+<div class="side-bottom"><p>Ratings reflect reviewed GPS checkpoints.</p><div class="profile"><span class="avatar">{{request.user.username|first|upper}}</span><div><strong>{{request.user.username}}</strong><small>Inspector account</small></div></div><form method="post" action="/logout/">{% csrf_token %}<button class="ghost signout">Sign out ↗</button></form></div>
+</aside>
+<div class="content">
+<header class="topbar"><div><span class="breadcrumb">Workspace</span><span class="slash">/</span><strong>{% block crumb %}Overview{% endblock %}</strong></div><a class="btn topupload" href="/upload/">＋ New survey</a></header>
+<main class="app-main">{% for m in messages %}<p class="message">{{m}}</p>{% endfor %}{% block body %}{% endblock %}</main>
+<footer class="app-footer">RoadSense Studio <span>Inspection prototype · Data coverage varies by route</span></footer>
+</div>
+</div>
+{% else %}
+{% block public_body %}{% endblock %}
+{% endif %}
+</body></html>

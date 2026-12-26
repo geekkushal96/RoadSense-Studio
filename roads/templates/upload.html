@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Upload dashcam · RoadSense Studio{% endblock %}{% block crumb %}Upload dashcam{% endblock %}
+{% block body %}
+<div class="heading upload-heading"><div><h1>New road survey</h1><p class="muted">Upload dashcam footage and synchronize GPS data for AI analysis.</p></div><a class="ghost" href="/">← Return to overview</a></div>
+<div class="upload-grid"><form id="survey-upload" method="post" enctype="multipart/form-data" class="panel upload-form">{% csrf_token %}
+<div id="upload-errors" role="alert" class="error-box" {% if not form.errors %}hidden{% endif %}>{{form.errors}}</div>
+<div class="upload-section-head"><div><h2>Dashcam footage</h2><p class="muted">MP4, MOV or AVI · Up to 150 MB and 5 minutes</p></div><span class="upload-icon">↥</span></div>
+<div class="drop-zone" id="video-drop">
+<div class="drop-graphic"><div class="file-shape">▶︎</div><span class="file-plus">+</span></div>
+<h3>Drop your dashcam video here</h3><p>or browse files on your device</p>
+<label class="btn choose-file" for="{{form.video.id_for_label}}">Choose video</label>
+{{form.video}}
+<small>Constant-frame-rate MP4 recommended</small>
+</div>
+<div id="video-selected" class="video-selected" hidden><video id="preview-video" controls muted playsinline preload="metadata"></video><div class="file-row"><div><strong id="video-filename"></strong><p id="video-meta"></p></div><button type="button" id="clear-video" class="ghost">Remove</button></div><p id="video-warning" class="warn" role="status"></p></div>
+<div class="form-separator"></div>
+<div class="upload-section-head"><div><h2>Route and GPS</h2><p class="muted">Associate the clip with a surveyed corridor.</p></div><span class="upload-icon">⌖</span></div>
+<div class="field-row"><div><label for="{{form.route.id_for_label}}">Existing route</label>{{form.route}}</div><div><label for="{{form.name.id_for_label}}">Or create a new route</label>{{form.name}}</div></div><label for="{{form.recorded.id_for_label}}">Recording date and time (India time)</label>{{form.recorded}}
+<div class="gps-drop" id="gps-drop"><div class="gps-symbol">⌖</div><div><strong>GPS track CSV</strong><small>seconds,lat,lng · 5 MB maximum</small><span id="gps-summary">No GPS file selected</span></div><label class="ghost choose-file" for="{{form.gps.id_for_label}}">Select CSV</label>{{form.gps}}</div>
+<p class="muted field-note">GPS is required for route scores. Without GPS, you can still review detected road conditions.</p>
+<div class="form-separator"></div>
+<label class="check-row">{{form.consent}}<span>I have permission to upload this footage and have removed personal identifiers and audio.</span></label>
+<label class="check-row">{{form.shared}}<span>Share reviewed, rounded GPS observations with other signed-in users. Keep the original clip and track private.</span></label>
+<div id="transfer" class="transfer" hidden><div><span id="transfer-label">Preparing upload…</span><strong id="transfer-percent">0%</strong></div><progress id="transfer-progress" max="100" value="0"></progress></div>
+<button type="submit" id="upload-submit" class="btn upload-submit">Upload & queue AI analysis <span>→</span></button>
+</form>
+<div class="upload-aside"><div class="panel process-card"><h2>What happens next</h2><ol class="process-list"><li><span>1</span><div><strong>Secure upload</strong><p>Video and optional GPS track go to your private survey.</p></div></li><li><span>2</span><div><strong>AI processing</strong><p>The local worker extracts frames and detects potholes, cracks and manholes.</p></div></li><li><span>3</span><div><strong>Review detections</strong><p>Check confidence, annotated images and location matches.</p></div></li><li><span>4</span><div><strong>Update route score</strong><p>Confirmed GPS observations appear on the dashboard.</p></div></li></ol></div>
+<div class="panel sample-card"><div class="mini-image"></div><a class="sample-credit" href="https://commons.wikimedia.org/wiki/File:Express_highway.jpg" target="_blank" rel="noopener">Photo by Neelnimavat · CC BY-SA 4.0</a><h2>Try an example</h2><p class="muted">Download the bundled synthetic practice clip and its matching GPS CSV.</p><div class="sample-links"><a href="/static/examples/sample.mp4" download>↓ Sample video</a><a href="/static/examples/gps.csv" download>↓ GPS CSV</a></div></div>
+<div class="panel safety-card"><strong>Data privacy</strong><p class="muted">Use redacted, permissioned footage only. Automatic face and plate blurring is not included.</p></div>
+</div></div>
+<script src="/static/upload.js?v=studio3"></script>
+{% endblock %}

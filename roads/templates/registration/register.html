@@ -1,0 +1,25 @@
+{% extends 'base.html' %}{% block title %}Create account · RoadSense Studio{% endblock %}
+{% block public_body %}
+<div class="auth-layout">
+  <div class="auth-visual register-visual">
+    <a class="brand auth-brand" href="/login/"><span class="brand-icon"><i></i><i></i><i></i></span><span>RoadSense<span class="accent">.</span><small>STUDIO</small></span></a>
+    <div class="photo-layer"></div><div class="photo-shade"></div>
+    <div class="auth-story"><span class="photo-tag"><i></i> AI ROAD INSPECTION</span><h1>Build better<br>road data.</h1><p>Upload your first dashcam survey and turn video frames into reviewed GPS checkpoints.</p><div class="auth-road-model"><div id="auth-scene" class="login-scene"></div><span>3D route explorer</span></div></div>
+    <a class="credit" href="https://commons.wikimedia.org/wiki/File:Express_highway.jpg" target="_blank" rel="noopener">Expressway photo: Neelnimavat · CC BY-SA 4.0</a>
+  </div>
+  <div class="auth-form-wrap"><div class="auth-mobile-brand"><a class="brand" href="/login/"><span class="brand-icon"><i></i><i></i><i></i></span>RoadSense<span class="accent">.</span></a></div>
+    <div class="auth-card"><div class="auth-tabs"><a href="/login/">Sign in</a><a class="active" href="/register/">Create account</a></div>
+      <h2>Get started.</h2><p class="muted">Create your RoadSense inspector account.</p>
+      <form method="post" class="auth-fields">{% csrf_token %}{{form.non_field_errors}}
+      <label for="{{form.username.id_for_label}}">Username</label>{{form.username}}{{form.username.errors}}<small>Letters, numbers and @/./+/-/_ allowed.</small>
+      <label for="{{form.password1.id_for_label}}">Password</label><div class="password-wrap">{{form.password1}}<button type="button" class="show-password" aria-pressed="false">Show</button></div>{{form.password1.errors}}
+      <small>Use at least 8 characters. Avoid common, numeric-only or similar passwords.</small>
+      <label for="{{form.password2.id_for_label}}">Confirm password</label><div class="password-wrap">{{form.password2}}<button type="button" class="show-password" aria-pressed="false">Show</button></div>{{form.password2.errors}}
+      <button class="btn auth-submit" type="submit">Create account <span>→</span></button></form>
+      <p class="auth-switch">Already registered? <a href="/login/">Sign in</a></p>
+      <div class="auth-note"><span class="lock-dot">●</span> Your footage stays private unless you share reviewed observations.</div>
+    </div><p class="auth-bottom">RoadSense Studio · Road condition monitoring</p>
+  </div>
+</div>
+<script src="/static/vendor/three.min.js"></script><script src="/static/auth.js?v=studio3"></script><script src="/static/auth-ui.js"></script>
+{% endblock %}

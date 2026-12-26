@@ -1,0 +1,25 @@
+{% extends 'base.html' %}{% block title %}Overview · RoadSense Studio{% endblock %}
+{% block body %}
+<div class="heading dashboard-heading"><div><h1>Road intelligence</h1><p class="muted">Your survey network, damage observations and route quality.</p></div><a class="btn" href="/upload/">↑ Upload dashcam</a></div>
+<div class="stats studio-stats"><div class="stat"><div class="stat-label">Routes <span>◈</span></div><strong>{{routes|length}}</strong><small>Includes fictional demo routes</small></div><div class="stat"><div class="stat-label">Reviewed GPS checkpoints <span>⌖</span></div><strong>{{samples}}</strong><small>Real survey data</small></div><div class="stat"><div class="stat-label">Awaiting review <span>▤</span></div><strong>{{pending}}</strong><small>AI candidate samples</small></div><div class="stat"><div class="stat-label">Processing queue <span>↗</span></div><strong>{{active}}</strong><small>Queued or running jobs</small></div></div>
+{% if routes %}
+<div class="workspace studio-workspace" id="route-explorer">
+<section class="panel visual studio-visual"><div class="panel-head explorer-head"><div><h2>Road explorer</h2><p>Interactive 3D checkpoint model</p></div><button id="drive-mode" class="ghost view-toggle" aria-pressed="true">⏸ Pause animation</button></div>
+<div class="viewer studio-viewer"><div id="scene"><div class="scene-placeholder"></div></div><div class="viewer-top"><label for="route-select">SELECT ROUTE</label><select id="route-select" aria-label="Select route for viewer">{% for r in routes %}<option value="{{r.id}}">{{r.name}}{% if r.demo %} (demo){% endif %}</option>{% endfor %}</select></div><div class="viewer-controls"><button id="zoom-in" title="Zoom in">＋</button><button id="zoom-out" title="Zoom out">−</button><button id="reset" title="Reset view">↺</button></div><div class="viewer-caption"><span>3D SCHEMATIC</span> Drag to rotate · Scroll to zoom · Select a marker</div></div>
+<div class="legend"><span><i class="dot"></i> Clear</span><span><i class="dot amber"></i> Minor / moderate</span><span><i class="dot red"></i> Major</span></div>
+<div class="checkpoint-strip"><div id="point-info" class="point-info"><strong>Inspect a checkpoint</strong><p>Select a marker or use the arrows.</p></div><div class="point-nav"><button id="prev" title="Previous checkpoint">←</button><button id="next" title="Next checkpoint">→</button></div></div>
+</section>
+<section class="panel comparison"><div class="panel-head"><div><h2>Compare routes</h2><p>Latest reviewed GPS samples</p></div></div>
+{% for r in routes %}
+<button class="route-card" data-route="{{r.id}}"><div class="route-meta"><span class="pill {% if r.demo %}demo{% endif %}">{% if r.demo %}Fictional demo{% else %}Survey{% endif %}</span><span>{{r.count}} checkpoints</span></div><h3>{{r.name}}</h3>
+{% if r.score != None %}<div class="score"><strong>{{r.score}}</strong><span>/ 10</span></div><meter min="0" max="10" value="{{r.score}}"></meter><p>{{r.issues}} issue checkpoints</p>{% else %}<div class="empty-score">Insufficient GPS data</div>{% endif %}
+{% if r.unlocated %}<small>{{r.unlocated}} unlocated samples excluded</small>{% endif %}</button>
+{% endfor %}
+<details><summary>How scores are calculated</summary><p>10 − 3 × average reviewed severity. Valid latest GPS checkpoints only. Coverage and dates may differ. A high score is not a road safety guarantee.</p></details></section></div>
+<section class="panel map-panel"><div class="panel-head"><div><h2>GPS overview</h2><p>Approximate reviewed locations and your survey tracks.</p></div><button id="tiles" class="ghost">Load map tiles</button></div><div id="map"><canvas width="900" height="400"></canvas></div><small id="hint">Loading online maps sends the viewed area to a third-party map provider.</small></section>
+{{routes|json_script:"data"}}<script src="/static/vendor/three.min.js"></script><script src="/static/scene.js?v=studio3"></script><script src="/static/map.js"></script>
+{% else %}<section class="panel">Add your first survey to populate the dashboard.</section>{% endif %}
+<section class="panel surveys" id="surveys"><div class="panel-head"><div><h2>Survey activity</h2><p>Your uploads and fictional example surveys</p></div><a href="/upload/">New survey →</a></div><div class="table-scroll"><table><thead><tr><th>Route / survey</th><th>Captured</th><th>AI status</th><th>Samples</th><th></th></tr></thead><tbody>
+{% for s in surveys %}<tr><td><strong>{{s.route.name}}</strong><small>#{{s.pk}} {% if s.route.demo %}· Demo{% elif s.shared %}· Shared observations{% else %}· Private{% endif %}</small></td><td>{{s.recorded|date:"d M Y, H:i"}}</td><td><span class="pill {{s.state}}">{{s.state}}</span>{% if s.state == 'processing' %} {{s.progress}}%{% endif %}</td><td>{{s.events.count}}</td><td><a href="/survey/{{s.pk}}/">Open →</a></td></tr>{% empty %}<tr><td colspan="5">No surveys yet.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}
